@@ -1,0 +1,3 @@
+'use client';
+import {useEffect,useState} from 'react';import Link from 'next/link';import {apiRequest} from '@/lib/api';
+export default function MemberNav(){const [notices,setNotices]=useState(0);useEffect(()=>{let alive=true;const load=async()=>{if(!localStorage.getItem('delta_access_token')){if(alive){setNotices(0)}return}const [n]=await Promise.allSettled([apiRequest('/notifications/unread-count')]);if(!alive)return;if(n.status==='fulfilled')setNotices(n.value.count||0)};load();const timer=setInterval(load,15000);return()=>{alive=false;clearInterval(timer)}},[]);return <><Link href="/account/tickets">客服工單</Link><Link href="/account/notifications">通知{notices>0&&<span className="nav-count">{notices>99?'99+':notices}</span>}</Link></>}

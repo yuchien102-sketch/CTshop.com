@@ -1,0 +1,1 @@
+ALTER TABLE "ShopSetting" ADD COLUMN "extendHours" INTEGER NOT NULL DEFAULT 5;

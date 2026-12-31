@@ -1,0 +1,12 @@
+'use client';
+import {useEffect,useState} from 'react';import Link from 'next/link';import {usePathname} from 'next/navigation';
+import {apiRequest} from '@/lib/api';
+import {useMe} from '@/lib/useMe';import {readCart} from '@/lib/ui';
+const icons:Record<string,string>={shop:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 11h11L21 7H6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',help:'<path d="M4 5h16v11H9l-5 4z"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+export default function BottomNav(){const path=usePathname();const [n,setN]=useState(0),[toast,setToast]=useState('');
+useEffect(()=>{const count=()=>setN(Object.values(readCart()).reduce((a,b)=>a+b,0));let t:ReturnType<typeof setTimeout>;const say=(e:Event)=>{setToast((e as CustomEvent).detail);clearTimeout(t);t=setTimeout(()=>setToast(''),1800)};count();window.addEventListener('cart',count);window.addEventListener('storage',count);window.addEventListener('toast',say);return()=>{clearTimeout(t);window.removeEventListener('cart',count);window.removeEventListener('storage',count);window.removeEventListener('toast',say)}},[path]);
+const me=useMe();const [unread,setUnread]=useState(0);useEffect(()=>{if(!me){setUnread(0);return}apiRequest('/notifications/unread-count').then(r=>setUnread(r.count||0)).catch(()=>{})},[me,path]);
+const staff=!!me&&me.role!=='MEMBER';
+const tabs=[['/','商城','home'],['/products','商品','shop'],['/cart','購物車','cart'],['/account','會員','me'],['/account/tickets','客服','help'],...(staff?[['/admin','後台','admin']]:[])];
+const on=(h:string)=>h==='/'?path==='/':h==='/products'?path.startsWith('/products'):h==='/admin'?path.startsWith('/admin'):h==='/account'?path.startsWith('/account')&&path!=='/account/tickets'||path==='/login'||path==='/raffles'||path==='/reviews':path===h;
+return <><div className={toast?'toast show':'toast'} role="status">{toast}</div><nav className="tabbar" aria-label="主要功能">{tabs.map(([h,t,k])=><Link key={t} href={h} className={on(h)?'on':''} aria-current={on(h)?'page':undefined}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:icons[k]}}/><span>{t}</span>{h==='/account'&&unread>0&&<i>{unread>99?'99+':unread}</i>}{h==='/cart'&&n>0&&<i>{n>99?'99+':n}</i>}</Link>)}</nav></>}

@@ -1,0 +1,3 @@
+'use client';
+import {useEffect,useState} from 'react';import Link from 'next/link';import {usePathname} from 'next/navigation';
+export default function AuthLink(){const path=usePathname();const [signedIn,setSignedIn]=useState(false);useEffect(()=>{const sync=()=>setSignedIn(!!localStorage.getItem('delta_access_token'));sync();window.addEventListener('auth',sync);window.addEventListener('storage',sync);return()=>{window.removeEventListener('auth',sync);window.removeEventListener('storage',sync)}},[path]);return signedIn?<Link className="btn" href="/account">我的帳號</Link>:<Link className="btn" href="/login">登入／註冊</Link>}

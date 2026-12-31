@@ -1,0 +1,43 @@
+# Render Blueprint: free web services (no credit card). Database: external free Postgres (Neon).
+services:
+  - type: web
+    name: shop-api-yqj3q2
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_MODE
+        value: simulation
+      - key: TRUST_PROXY
+        value: "true"
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DELIVERY_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://shop-web-yqj3q2.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+  - type: web
+    name: shop-web-yqj3q2
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://shop-api-yqj3q2.onrender.com/api
+      - key: API_INTERNAL_URL
+        value: https://shop-api-yqj3q2.onrender.com/api

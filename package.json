@@ -1,0 +1,38 @@
+{
+  "name": "delta-mall",
+  "version": "0.11.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @delta/web\" \"npm run start:dev -w @delta/api\"",
+    "dev:web": "npm run dev -w @delta/web",
+    "dev:api": "npm run start:dev -w @delta/api",
+    "db:generate": "prisma generate",
+    "db:seed": "tsx prisma/seed.ts",
+    "build": "npm run build -w @delta/web && npm run build -w @delta/api",
+    "db:sync": "prisma db push",
+    "typecheck": "tsc -p apps/api/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "check:syntax": "node scripts/check-syntax.cjs",
+    "check:transactions": "node scripts/check-transaction-safety.cjs",
+    "check:release": "node scripts/release-preflight.cjs && npm run check:syntax && npm run check:transactions && npm run check:migration && npm run check:security && npm run check:email",
+    "check:env": "node scripts/validate-env.cjs",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "check:migration": "node scripts/check-migration.cjs",
+    "check:security": "node scripts/check-security-hardening.cjs",
+    "check:email": "node scripts/check-email.cjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "prisma": "^6.5.0"
+  }
+}

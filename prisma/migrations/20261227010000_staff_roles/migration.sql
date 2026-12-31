@@ -1,0 +1,1 @@
+ALTER TABLE "ShopSetting" ADD COLUMN "staffRoles" JSONB NOT NULL DEFAULT '[]';
